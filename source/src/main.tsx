@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'framer-motion';
 import App from './App';
 import './index.css';
+import { installAudioUnlock } from './hooks/audioUnlock';
+
+installAudioUnlock();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

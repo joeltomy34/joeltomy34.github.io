@@ -3096,7 +3096,10 @@
       if (this.ctx) return true;
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
-        this.ctx = offline || new Ctx({ latencyHint: "interactive" });
+        const shared = window.__swarmAudioCtx;
+        if (!offline && (!shared || shared.state === "closed")) window.__swarmAudioCtx = new Ctx({ latencyHint: "interactive" });
+        this.ctx = offline || window.__swarmAudioCtx;
+        this.shared = !offline;
       } catch (_) {
         return false;
       }
@@ -3468,7 +3471,9 @@
       this.out.gain.cancelScheduledValues(t);
       this.out.gain.setValueAtTime(this.out.gain.value, t);
       this.out.gain.linearRampToValueAtTime(0, t + Math.max(0.05, after));
-      setTimeout(() => ctx.close().catch(() => {}), (after + 0.2) * 1000);
+      const out = this.out;
+      // the context is shared with the page's tap-unlock, so keep it alive; just unplug this build
+      setTimeout(() => (this.shared ? out.disconnect() : ctx.close().catch(() => {})), (after + 0.2) * 1000);
     }
   }
 
@@ -3626,6 +3631,8 @@
       }, true);
       // browsers only let audio start after a click/keypress on the page
       on(window, "pointerdown", () => this.unlockSound(), true);
+      on(window, "touchend", () => this.unlockSound(), true);
+      on(window, "click", () => this.unlockSound(), true);
       if (!this.env.isRoot) {
         on(this.view.host, "wheel", (e) => {
           e.preventDefault();
