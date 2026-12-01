@@ -52,7 +52,7 @@ function loadEngine(): Promise<SwarmApi | null> {
       }, () => resolve(null));
       return;
     }
-    s.src = `${import.meta.env.BASE_URL}swarm-engine.js`;
+    s.src = `${import.meta.env.BASE_URL}swarm-engine.js?v=${__ENGINE_VERSION__}`;
     s.onload = () => resolve(window.__swarmRebuild ?? null);
     s.onerror = () => resolve(null);
     document.head.appendChild(s);
