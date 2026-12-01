@@ -22,7 +22,7 @@ declare global {
 const SETTLE_MS = 2200;
 /** How many screens of the page the swarm builds before handing over to the real page.
  *  Raise it to build more of the page (the build gets longer). */
-const BUILD_SCREENS = 2;
+const BUILD_SCREENS = 0; // 0 = build the whole page
 
 // Names and colours for the cursors.
 const CURSORS = [
@@ -69,7 +69,7 @@ export function useSwarmBuild(active: boolean) {
     const html = document.documentElement;
     html.setAttribute('data-swarm-init', 'true'); // cover the page while it settles
     window.__swarmModels = CURSORS;
-    window.__swarmMaxHeight = Math.round(window.innerHeight * BUILD_SCREENS);
+    window.__swarmMaxHeight = BUILD_SCREENS > 0 ? Math.round(window.innerHeight * BUILD_SCREENS) : 0;
     let cancelled = false;
     const t = window.setTimeout(async () => {
       window.scrollTo(0, 0);
@@ -93,7 +93,7 @@ export function useSwarmBuild(active: boolean) {
 export async function replaySwarm() {
   if (reducedMotion()) return;
   window.__swarmModels = CURSORS;
-  window.__swarmMaxHeight = Math.round(window.innerHeight * BUILD_SCREENS);
+  window.__swarmMaxHeight = BUILD_SCREENS > 0 ? Math.round(window.innerHeight * BUILD_SCREENS) : 0;
   window.scrollTo(0, 0);
   const api = await loadEngine();
   api?.restart();
