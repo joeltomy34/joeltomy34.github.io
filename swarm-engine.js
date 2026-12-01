@@ -1546,6 +1546,13 @@
 .hud .sep{width:1px;height:12px;background:#444}
 .hud .bar{width:64px;height:3px;border-radius:2px;background:#3a3a3a;overflow:hidden}
 .hud .bar i{display:block;height:100%;width:0;background:#0D99FF;transition:width .35s ease}
+.skip{all:unset;position:absolute;right:28px;bottom:28px;z-index:6;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:6px;background:rgba(20,20,20,.72);color:#fff;border:1.5px solid rgba(255,255,255,.75);font:600 15px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;animation:skipin .5s ease 1.2s forwards;transition:background .15s,color .15s}
+.skip:hover,.skip:focus-visible{background:#fff;color:#111}
+.skip:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.skip[hidden]{display:none}
+@keyframes skipin{to{opacity:1}}
+@media (max-width:640px){.skip{top:max(16px,env(safe-area-inset-top));bottom:auto;right:16px;padding:10px 16px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.skip{animation:none;opacity:1}}
 .hud button{all:unset;cursor:pointer;padding:7px 10px;border-radius:8px;background:#2c2c2c;color:#fff;font:500 12px/1 Inter,system-ui,-apple-system,sans-serif;transition:background .15s}
 .hud button:hover{background:#3a3a3a}
 .hud button.pri{background:#0D99FF}
@@ -1662,7 +1669,8 @@
   <button data-a="live" class="pri" hidden title="Fade back to the real page">Go live</button>
   <button data-a="replay" hidden title="Wipe and rebuild again">Replay</button>
   <button data-a="close" class="x" title="Exit (Esc)">✕</button>
-</div>`;
+</div>
+<button class="skip" title="Skip the build (Esc)">Skip <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3l6 5-6 5zM8 3l6 5-6 5z" fill="currentColor"/></svg></button>`;
       const $ = (s) => root.querySelector(s);
       this.bg = $(".bg");
       this.under = $(".under");
@@ -3639,6 +3647,8 @@
           this.env.scroller.scrollBy({ top: e.deltaY, left: e.deltaX, behavior: "instant" });
         }, { passive: false });
       }
+      const skipBtn = this.view.root.querySelector(".skip");
+      if (skipBtn) on(skipBtn, "click", (e) => { e.stopPropagation(); stop(false); });
       on(this.view.hud, "click", (e) => {
         const b = e.target.closest("button");
         if (!b) return;
@@ -3779,6 +3789,8 @@
       v.status.innerHTML = `Rebuilt by <b>${workers}</b> agents in <b>${secs}s</b>`;
       v.barFill.style.width = "100%";
       v.dots.innerHTML = "";
+      const sk = v.root.querySelector(".skip");
+      if (sk) sk.hidden = true;
       v.root.querySelector('[data-a="live"]').hidden = false;
       v.root.querySelector('[data-a="replay"]').hidden = false;
       v.root.querySelector('[data-a="tour"]').hidden = true;
